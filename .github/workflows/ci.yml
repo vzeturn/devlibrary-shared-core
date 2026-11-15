@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    name: no third-party dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Go module has no requirements
+        run: |
+          if grep -E '^\s*require\b' go/go.mod; then echo "go.mod must not require modules"; exit 1; fi
+      - name: .NET projects have no package references
+        run: |
+          if grep -rIl --include='*.csproj' --include='*.props' --include='*.targets' 'PackageReference' dotnet; then
+            echo "PackageReference is not allowed"; exit 1
+          fi
+
+  vectors:
+    name: vectors are reproducible
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo run --release --manifest-path tools/gen-vectors/Cargo.toml
+      - run: git diff --exit-code vectors/
+
+  go:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+      - run: test -z "$(gofmt -l .)"
+        shell: bash
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+
+  dotnet:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet build dotnet/src/SharedCore.VnWords -c Release
+      - run: dotnet run -c Release --project dotnet/tests/SharedCore.Tests

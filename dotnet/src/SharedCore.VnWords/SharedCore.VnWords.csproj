@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <Deterministic>true</Deterministic>
+    <PackageId>SharedCore.VnWords</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Vietnamese number and amount reading for invoices. No dependencies.</Description>
+  </PropertyGroup>
+
+  <!-- Policy: no PackageReference in shared-core libraries. CI fails if one appears. -->
+
+</Project>

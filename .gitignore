@@ -1,0 +1,8 @@
+tools/gen-vectors/target/
+tools/gen-vectors/Cargo.lock
+bin/
+obj/
+*.user
+.vs/
+.idea/
+.DS_Store
