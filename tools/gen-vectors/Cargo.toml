@@ -1,13 +1,18 @@
 [package]
 name = "gen-vectors"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 publish = false
 description = "Generates the language-neutral test vectors in ../../vectors from the DevLibrary reference implementation."
 
+# One binary per package: src/bin/<package>.rs writes vectors/<package>.tsv.
+# Run one: `cargo run --release --manifest-path tools/gen-vectors/Cargo.toml --bin <package>`
+# CI runs every binary and fails on any diff under vectors/.
+
 [dependencies]
 # Pinned: the vectors must not change unless this tag is bumped deliberately.
-dl-vn = { git = "https://github.com/vzeturn/DevLibrary", tag = "v0.1.0" }
-dl-rand = { git = "https://github.com/vzeturn/DevLibrary", tag = "v0.1.0" }
+# Only DevLibrary crates are allowed here; CI fails on any other dependency.
+dl-vn = { git = "https://github.com/vzeturn/DevLibrary", tag = "v0.2.1" }
+dl-rand = { git = "https://github.com/vzeturn/DevLibrary", tag = "v0.2.1" }
 
 [workspace]
