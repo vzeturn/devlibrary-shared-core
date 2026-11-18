@@ -17,18 +17,22 @@ jobs:
       - name: Go module has no requirements
         run: |
           if grep -E '^\s*require\b' go/go.mod; then echo "go.mod must not require modules"; exit 1; fi
-      - name: .NET projects have no package references
+      - name: Generator depends on DevLibrary only
         run: |
-          if grep -rIl --include='*.csproj' --include='*.props' --include='*.targets' 'PackageReference' dotnet; then
-            echo "PackageReference is not allowed"; exit 1
-          fi
+          deps=$(sed -n '/^\[dependencies\]/,/^\[/p' tools/gen-vectors/Cargo.toml | grep -E '^[a-z]' || true)
+          bad=$(echo "$deps" | grep -v 'git = "https://github.com/vzeturn/DevLibrary"' || true)
+          if [ -n "$bad" ]; then echo "only DevLibrary crates are allowed:"; echo "$bad"; exit 1; fi
 
   vectors:
     name: vectors are reproducible
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cargo run --release --manifest-path tools/gen-vectors/Cargo.toml
+      - name: Run every generator
+        run: |
+          for f in tools/gen-vectors/src/bin/*.rs; do
+            cargo run --release --manifest-path tools/gen-vectors/Cargo.toml --bin "$(basename "$f" .rs)"
+          done
       - run: git diff --exit-code vectors/
 
   go:
@@ -48,18 +52,3 @@ jobs:
         shell: bash
       - run: go vet ./...
       - run: go test -race -count=1 ./...
-
-  dotnet:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
-      - run: dotnet build dotnet/src/SharedCore.VnWords -c Release
-      - run: dotnet run -c Release --project dotnet/tests/SharedCore.Tests
