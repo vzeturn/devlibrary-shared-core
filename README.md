@@ -1,7 +1,7 @@
 # shared-core
 
 Business rules for the hotel, POS and e-invoice applications that cannot call
-[DevLibrary](https://github.com/vzeturn/DevLibrary) directly, plus the test vectors that
+[DevLibrary](https://github.com/vzeturn/devlibrary) directly, plus the test vectors that
 prove they give the same results as DevLibrary.
 
 - **DevLibrary (Rust) is the only implementation of a rule.** .NET applications use the
@@ -19,7 +19,7 @@ prove they give the same results as DevLibrary.
 ```text
 vectors/              language-neutral test vectors (TSV, UTF-8, generated, never edited)
 tools/gen-vectors/    Rust generator, one binary per package, DevLibrary at a pinned tag
-go/                   Go module github.com/vzeturn/shared-core/go (stdlib only)
+go/                   Go module github.com/vzeturn/devlibrary-shared-core/go (stdlib only)
   vnwords/            amount in words for invoices
 ```
 
@@ -38,7 +38,7 @@ and `contract/` (the SMILE database contract imported from the PMS schema snapsh
 ## Usage (Go)
 
 ```go
-import "github.com/vzeturn/shared-core/go/vnwords"
+import "github.com/vzeturn/devlibrary-shared-core/go/vnwords"
 
 vnwords.VND(1_050_000)                             // "Một triệu không trăm năm mươi nghìn đồng"
 vnwords.Amount(125, "đô la Mỹ", vnwords.Options{}) // "Một trăm hai mươi lăm đô la Mỹ"

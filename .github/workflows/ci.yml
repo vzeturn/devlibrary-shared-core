@@ -20,7 +20,7 @@ jobs:
       - name: Generator depends on DevLibrary only
         run: |
           deps=$(sed -n '/^\[dependencies\]/,/^\[/p' tools/gen-vectors/Cargo.toml | grep -E '^[a-z]' || true)
-          bad=$(echo "$deps" | grep -v 'git = "https://github.com/vzeturn/DevLibrary"' || true)
+          bad=$(echo "$deps" | grep -v 'git = "https://github.com/vzeturn/devlibrary"' || true)
           if [ -n "$bad" ]; then echo "only DevLibrary crates are allowed:"; echo "$bad"; exit 1; fi
 
   vectors:
