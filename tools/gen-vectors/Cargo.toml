@@ -12,7 +12,7 @@ description = "Generates the language-neutral test vectors in ../../vectors from
 [dependencies]
 # Pinned: the vectors must not change unless this tag is bumped deliberately.
 # Only DevLibrary crates are allowed here; CI fails on any other dependency.
-dl-vn = { git = "https://github.com/vzeturn/DevLibrary", tag = "v0.2.1" }
-dl-rand = { git = "https://github.com/vzeturn/DevLibrary", tag = "v0.2.1" }
+dl-vn = { git = "https://github.com/vzeturn/devlibrary", tag = "v0.2.1" }
+dl-rand = { git = "https://github.com/vzeturn/devlibrary", tag = "v0.2.1" }
 
 [workspace]
